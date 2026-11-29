@@ -65,6 +65,15 @@ lemon-slice-widget{position:fixed!important;left:-12000px!important;top:0!import
 body.live .lc-card{padding-top:calc(env(safe-area-inset-top) + 12px);}
 #chat-log{max-height:32dvh;}
 }
+/* Phones: live avatar auto-fits the screen (fills the space above the controls, no crop) */
+@media (max-width:700px){
+body.live .lc-card{position:fixed;inset:0;width:auto;max-width:none;margin:0;border-radius:0;border:none;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);}
+body.live #lk-stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+body.live #video-wrap{flex:1 1 auto;min-height:0;aspect-ratio:auto;border-radius:16px;}
+body.live #lk-video{width:100%;height:100%;object-fit:cover;object-position:center 38%;border-radius:16px;}
+body.live #lk-status{margin:8px 0 6px;}
+body.live #chat-log{max-height:18dvh;}
+}
 </style>
 </head><body>
 <div class="lc-card">
@@ -161,7 +170,10 @@ function sttQuietFor(text){var words=String(text).split(/\s+/).length;STT.quietU
 /* Make Buddy say exactly the text shown in the chat bubble (one source of truth = VAPI). */
 function lsSay(text){var clean=String(text).replace(/\s+/g,' ').trim();if(!clean)return;
   lsSend('[READ ALOUD VERBATIM] Say the following text out loud exactly as written, word for word. Do not add, remove, rephrase, answer, or comment on anything - just read it: '+clean);}
-function lsStart(){var w=$('ls-widget');LS.on=true;w.setAttribute('controlled-widget-state','active');
+function lsFitWidget(){var w=$('ls-widget'),f=$('video-wrap');if(!w||!f)return;
+  if(window.matchMedia('(max-width:700px)').matches){var r=f.getBoundingClientRect();if(r.width>50&&r.height>50){w.setAttribute('custom-active-width',String(Math.round(r.width)));w.setAttribute('custom-active-height',String(Math.round(r.height)));return;}}
+  w.setAttribute('custom-active-width','320');w.setAttribute('custom-active-height','520');}
+function lsStart(){var w=$('ls-widget');LS.on=true;lsFitWidget();w.setAttribute('controlled-widget-state','active');
   lkStatus('Connecting to '+C.name+'...');$('lk-end').style.display='block';
   var tries=0,clicked=false;clearInterval(LS.poll);
   LS.poll=setInterval(function(){tries++;
@@ -179,6 +191,8 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('pagehide',function(){endLive();});
 /* user's side goes dead: internet drops -> hang up so the call doesn't bill until Lemon Slice notices */
 window.addEventListener('offline',function(){endLive('Chat ended - your connection dropped. Tap the picture to start again.');});
+window.addEventListener('resize',function(){if(LS.on)lsFitWidget();});
+window.addEventListener('orientationchange',function(){if(LS.on)setTimeout(lsFitWidget,250);});
 /* Silent / Library have no voice for Lemon Slice to hear, so cap them on our side:
    no tap, click, key or typing for 90 seconds -> hang up (Voice mode uses Lemon Slice's 60s silence timeout) */
 var lastTouch=Date.now();
