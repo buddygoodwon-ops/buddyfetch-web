@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#000"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Yo Lorne"/><link rel="manifest" href="/lorne-manifest.json"/><link rel="icon" type="image/png" href="/assets/lorne-icon-192.png"/><link rel="apple-touch-icon" href="/assets/lorne-apple-touch-icon-180.png"/><title>Yo Lorne | BirdRock Management</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><meta name="theme-color" content="#000"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Yo Lorne"/><link rel="manifest" href="/lorne-manifest.json"/><link rel="icon" type="image/png" href="/assets/lorne-icon-192.png"/><link rel="apple-touch-icon" href="/assets/lorne-apple-touch-icon-180.png"/><title>Yo Lorne | BirdRock Management</title>
 <style>
 body{background:#000;margin:0;}
 .buddy-avatar-promo{max-width:360px;margin:40px auto;padding:40px 20px 32px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#333333;border-radius:20px;}
 .buddy-avatar-promo .avatar-frame{width:329px;height:329px;background:#fff;border-radius:20px;overflow:visible;display:block;margin:0 auto 16px;box-sizing:border-box;position:relative;}
-.buddy-avatar-promo .avatar-caption{position:absolute;left:50%;top:100%;transform:translate(-50%,-100%);background:#5a5a5a;color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;text-transform:none;padding:8px 20px;margin:0;border-radius:999px;white-space:nowrap;}
+.buddy-avatar-promo .avatar-caption{position:absolute;left:50%;top:100%;transform:translate(-50%,-100%);background:#5a5a5a;color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;text-transform:none;padding:8px 20px;margin:0;border-radius:999px;white-space:nowrap;pointer-events:none;}
 .buddy-avatar-promo .avatar-frame img{width:100%;height:100%;object-fit:cover;border-radius:20px;transform-origin:center center;cursor:pointer;display:block;}
 .buddy-avatar-promo .abl-banner{display:block;width:134px;height:auto;margin:14px auto 0;}
 .buddy-avatar-promo .eyebrow{color:#4a7fd4;font-weight:700;letter-spacing:.06em;font-size:14px;text-transform:uppercase;margin:0 0 12px;}
@@ -17,12 +17,33 @@ body{background:#000;margin:0;}
 #lk-status{min-height:20px;color:#d8c3ae;font-size:14px;margin:10px 0;text-align:center;}
 #lk-end{display:none;width:100%;padding:12px;border-radius:999px;border:none;background:#7a1212;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}lemon-slice-widget{transition:transform .25s ease;display:none;}
 lemon-slice-widget[controlled-widget-state="active"]{display:block;}
-@media (max-width:700px){
-lemon-slice-widget[controlled-widget-state="active"]{position:fixed!important;top:calc(50% - 12px)!important;left:50%!important;transform:translate(-50%,-50%) scale(1.17)!important;transform-origin:center center!important;z-index:9999!important;max-height:90vh!important;}
-body:has(lemon-slice-widget[controlled-widget-state="active"]){background:#2b2b2b;} body:has(lemon-slice-widget[controlled-widget-state="active"]) .buddy-avatar-promo{display:none;}
+lemon-slice-widget[controlled-widget-state="active"]{position:fixed!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%) scale(var(--ls-fit,1))!important;transform-origin:center center!important;z-index:9999!important;}
+@media (max-width:700px),(max-height:500px){
+lemon-slice-widget[controlled-widget-state="active"]{position:fixed!important;top:env(safe-area-inset-top)!important;left:env(safe-area-inset-left)!important;transform:none!important;z-index:9999!important;max-height:none!important;}
+body:has(lemon-slice-widget[controlled-widget-state="active"]){background:#000;} body:has(lemon-slice-widget[controlled-widget-state="active"]) .buddy-avatar-promo{display:none;}
 #buddy-mute-hint{display:none;}
 body:has(lemon-slice-widget[controlled-widget-state="active"]) #buddy-mute-hint{display:flex;position:fixed;left:50%;bottom:calc(25dvh - 158px);transform:translateX(-50%);z-index:9999;flex-direction:row;align-items:center;gap:6px;color:#fff;font-size:16px;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap;text-align:center;}
 #buddy-mute-hint button{background:rgba(255,255,255,.16);border:none;border-radius:999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}}
+@media (max-width:700px){
+body{background:#333333;}
+.buddy-avatar-promo{width:100%;max-width:none;min-height:100dvh;box-sizing:border-box;margin:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);}
+.buddy-avatar-promo .avatar-frame{width:min(100%,58dvh);height:auto;aspect-ratio:1/1;}.buddy-avatar-promo .eyebrow{font-size:17px;}.buddy-avatar-promo h1{font-size:28px;}.buddy-avatar-promo p{font-size:17px;}.buddy-avatar-promo .avatar-caption{font-size:17px;padding:10px 24px;}.buddy-avatar-promo .btn{font-size:19px;padding:18px 16px;}
+.buddy-avatar-promo .abl-banner{width:41%;}
+}
+@media (max-height:500px) and (orientation:landscape){
+html,body{background:#333333;}
+.buddy-avatar-promo{max-width:none;width:100%;min-height:100dvh;box-sizing:border-box;margin:0;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 20px);}
+#promo-main,#lk-stage{max-width:520px;margin:0 auto;}
+.buddy-avatar-promo .avatar-frame{width:min(329px,calc(100dvh - 110px));height:min(329px,calc(100dvh - 110px));}
+body:has(lemon-slice-widget[controlled-widget-state="active"]) #buddy-mute-hint{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;}
+}
+/* Fetch Mode on phones: live video fills the screen, End Call at the bottom (like Let's Yap) */
+@media (max-width:700px),(max-height:500px){
+#lk-stage{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9998;background:#000;max-width:none!important;margin:0!important;}
+#lk-stage video{position:absolute;top:0;left:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;}
+#lk-status{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;margin:0;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+#lk-end{position:absolute;left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:auto;z-index:1;font-size:19px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.5);}
+}
 </style>
 </head><body>
 
@@ -43,7 +64,10 @@ body:has(lemon-slice-widget[controlled-widget-state="active"]) #buddy-mute-hint{
 </div>
 </div>
 <lemon-slice-widget agent-id="agent_e8e5724275c196d2" inline="" custom-minimized-width="200" custom-minimized-height="300" custom-active-width="320" custom-active-height="520" video-button-color-opacity="0.88" show-minimize-button="true" initial-state="minimized"></lemon-slice-widget><script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script><script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script><script>var lkRoom=null;
-function openBuddyAvatar(){var w=document.querySelector('lemon-slice-widget');if(!w)return;w.setAttribute('controlled-widget-state','active');}
+function openBuddyAvatar(){var w=document.querySelector('lemon-slice-widget');if(!w)return;lsFit();w.setAttribute('controlled-widget-state','active');}
+function lsSafe(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);var c=getComputedStyle(d),r={t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0};d.remove();return r;}
+function lsFit(){var w=document.querySelector('lemon-slice-widget');if(!w)return;var vw=window.innerWidth,vh=window.innerHeight;w.style.setProperty('--ls-fit',Math.min(1,(vh-24)/520));if(vw<=700||vh<=500){var s=lsSafe();w.setAttribute('custom-active-width',String(Math.floor(vw-s.l-s.r)));w.setAttribute('custom-active-height',String(Math.floor(vh-s.t-s.b)));}else{w.setAttribute('custom-active-width','320');w.setAttribute('custom-active-height','520');}}
+window.addEventListener('resize',lsFit);window.addEventListener('orientationchange',function(){setTimeout(lsFit,250);});if(window.visualViewport)window.visualViewport.addEventListener('resize',lsFit);
 document.getElementById('buddy-avatar-trigger').addEventListener('click',openBuddyAvatar);
 function lkStatus(m){document.getElementById('lk-status').textContent=m;}
 async function startLorne(){try{var w=document.querySelector('lemon-slice-widget');if(w){w.setAttribute('controlled-widget-state','minimized');}
