@@ -1,0 +1,30 @@
+{
+  "name": "Yo Lorne",
+  "short_name": "Lorne",
+  "description": "Lorne Goodwon \u2014 BirdRock Management Fetch Mode, powered by BuddyFetch.AI + OpenClaw.",
+  "start_url": "/Lorne",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#8b1a1a",
+  "icons": [
+    {
+      "src": "/assets/lorne-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/lorne-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/lorne-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
