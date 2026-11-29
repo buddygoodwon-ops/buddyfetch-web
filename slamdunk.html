@@ -65,14 +65,16 @@ lemon-slice-widget{position:fixed!important;left:-12000px!important;top:0!import
 body.live .lc-card{padding-top:calc(env(safe-area-inset-top) + 12px);}
 #chat-log{max-height:32dvh;}
 }
-/* Phones: live avatar auto-fits the screen (fills the space above the controls, no crop) */
+/* Phones: the live avatar fills the whole screen; controls float over the bottom */
 @media (max-width:700px){
-body.live .lc-card{position:fixed;inset:0;width:auto;max-width:none;margin:0;border-radius:0;border:none;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);}
-body.live #lk-stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
-body.live #video-wrap{flex:1 1 auto;min-height:0;aspect-ratio:auto;border-radius:16px;}
-body.live #lk-video{width:100%;height:100%;object-fit:cover;object-position:center 38%;border-radius:16px;}
-body.live #lk-status{margin:8px 0 6px;}
-body.live #chat-log{max-height:18dvh;}
+body.live .lc-card{position:fixed;inset:0;width:100%;max-width:none;height:100%;margin:0;border-radius:0;border:none;padding:0;overflow:hidden;background:#0A0E1F;}
+body.live #lk-stage{position:absolute;inset:0;display:block;}
+body.live #video-wrap{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;}
+body.live #lk-video{width:100%;height:100%;border-radius:0;object-fit:cover;object-position:center 32%;}
+body.live #live-controls{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:6px;max-height:56dvh;overflow-y:auto;padding:14px 10px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(180deg,rgba(10,14,31,0),rgba(10,14,31,.72) 22%,rgba(10,14,31,.95));}
+body.live #lk-status{margin:0;}
+body.live #chat-log{max-height:22dvh;background:rgba(188,194,204,.92);}
+body.live #boring-bubble{bottom:auto;top:calc(env(safe-area-inset-top) + 10px);}
 }
 </style>
 </head><body>
@@ -87,6 +89,7 @@ body.live #chat-log{max-height:18dvh;}
   </div>
   <div id="lk-stage">
     <div id="video-wrap"><video id="lk-video" autoplay playsinline muted></video><button type="button" class="pill" id="boring-bubble">Boring Mode / Hide Avatar</button></div>
+    <div id="live-controls">
     <div id="lk-status">Connecting...</div>
     <div id="mode-bar"><button type="button" data-mode="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg><span>Voice</span></button><button type="button" data-mode="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5"/><path d="M12 6.5c2-1.5 5-2 9-1.5v13.5c-4-.5-7 0-9 1.5"/><path d="M12 6.5V20"/></svg><span>Library</span></button><button type="button" data-mode="silent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg><span>Silent</span></button></div>
     <div id="mode-hint"></div>
@@ -94,6 +97,7 @@ body.live #chat-log{max-height:18dvh;}
     <div id="chat-log" aria-live="polite"></div>
     <label id="lib-vol">Whisper volume <input id="lib-vol-range" type="range" min="1" max="40" value="8"/></label>
     <button id="lk-end" type="button">End Chat</button>
+  </div>
   </div>
 </div>
 <lemon-slice-widget id="ls-widget" agent-id="agent_70dc8e96528c845e" inline="" custom-minimized-width="200" custom-minimized-height="300" custom-active-width="320" custom-active-height="520" video-button-color-opacity="0.88" show-minimize-button="true" initial-state="minimized"></lemon-slice-widget><script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script><script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
@@ -170,8 +174,8 @@ function sttQuietFor(text){var words=String(text).split(/\s+/).length;STT.quietU
 /* Make Buddy say exactly the text shown in the chat bubble (one source of truth = VAPI). */
 function lsSay(text){var clean=String(text).replace(/\s+/g,' ').trim();if(!clean)return;
   lsSend('[READ ALOUD VERBATIM] Say the following text out loud exactly as written, word for word. Do not add, remove, rephrase, answer, or comment on anything - just read it: '+clean);}
-function lsFitWidget(){var w=$('ls-widget'),f=$('video-wrap');if(!w||!f)return;
-  if(window.matchMedia('(max-width:700px)').matches){var r=f.getBoundingClientRect();if(r.width>50&&r.height>50){w.setAttribute('custom-active-width',String(Math.round(r.width)));w.setAttribute('custom-active-height',String(Math.round(r.height)));return;}}
+function lsFitWidget(){var w=$('ls-widget');if(!w)return;
+  if(window.matchMedia('(max-width:700px)').matches){var vv=window.visualViewport||{};var wid=Math.round(vv.width||window.innerWidth),hei=Math.round(vv.height||window.innerHeight);if(wid>50&&hei>50){w.setAttribute('custom-active-width',String(wid));w.setAttribute('custom-active-height',String(hei));return;}}
   w.setAttribute('custom-active-width','320');w.setAttribute('custom-active-height','520');}
 function lsStart(){var w=$('ls-widget');LS.on=true;lsFitWidget();w.setAttribute('controlled-widget-state','active');
   lkStatus('Connecting to '+C.name+'...');$('lk-end').style.display='block';
