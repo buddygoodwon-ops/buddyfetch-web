@@ -96,9 +96,9 @@ var LIVECHAT={
   name:'Ginger',
   persona:'kate',                             /* which VAPI assistant answers (see /api/avatar-ask) */                                  /* what the avatar is called in the UI */
   image:'/assets/ginger-avatar-hero.jpg', /* Ginger: /assets/livechat/ginger-avatar-hero.jpg */
-  engine:'lemonslice',                           /* 'lemonslice' = avatar runs in LemonSlice (no PC bridge) | 'livekit' = bridge room (Ginger: ginger-demo) */
+  engine:'livekit',                           /* 'lemonslice' = avatar runs in LemonSlice (no PC bridge) | 'livekit' = bridge room (Ginger: ginger-demo) */
   lemonAgentId:'agent_150ea2643ffc45a6',          /* LemonSlice "Buddy SlamDunk Technologies" (Ginger: agent_150ea2643ffc45a6) */
-  room:'slamdunk-demo',                          /* Buddy SlamDunk bridge room - run-slamdunk-bridge.ps1 (Ginger: ginger-demo) */
+  room:'gingerv3-demo',                          /* Buddy SlamDunk bridge room - run-slamdunk-bridge.ps1 (Ginger: ginger-demo) */
   tokenUrl:'https://www.buddyfetch.ai/api/start', /* same LiveKit token call buddyfetch.ai/ginger Fetch Mode uses (read-only, CORS open) */
   askUrl:'https://buddyfetch-ai-slamdunkv2.pages.dev/api/avatar-ask',                     /* POST {message,history} -> {reply} */
   dataTopic:'',                                  /* Ginger's bridge has no typed-text channel: typed chat goes straight to askUrl (Buddy: 'buddy-library') */
@@ -184,7 +184,7 @@ window.addEventListener('offline',function(){endLive('Chat ended - your connecti
    no tap, click, key or typing for 90 seconds -> hang up (Voice mode uses Lemon Slice's 60s silence timeout) */
 var lastTouch=Date.now();
 ['pointerdown','keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,function(){lastTouch=Date.now();},{capture:true,passive:true});});
-setInterval(function(){if((LS.on||lkRoom)&&Date.now()-lastTouch>90000)endLive('Chat ended after 90 seconds with no activity. Tap the picture to start again.');},5000);
+setInterval(function(){if((LS.on||(lkRoom&&liveMode!=='voice'))&&Date.now()-lastTouch>90000)endLive('Chat ended after 90 seconds with no activity. Tap the picture to start again.');},5000);
 /* Lemon Slice hung up on its own (60s idle timeout / 5 min max) -> go back to the home screen instead of a frozen frame */
 setInterval(function(){if(LS.on&&LS.wasLive&&!lsVideo()){LS.wasLive=false;endLive();}if(LS.on&&lsVideo())LS.wasLive=true;},2000);
 function lsStop(){LS.wasLive=false;clearInterval(LS.poll);LS.on=false;var c=lsBtn('Close');if(c)c.click();$('ls-widget').setAttribute('controlled-widget-state','minimized');$('lk-video').srcObject=null;}
@@ -194,11 +194,11 @@ function setMode(m,quiet){liveMode=m;document.body.classList.remove('mode-voice'
   document.querySelectorAll('#mode-bar button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===m);});
   $('mode-hint').textContent=HINTS[m];applyVolume();
   if(LS.on)lsSetMic(false);
-  if((m==='library'||m==='voice')&&document.body.classList.contains('live'))sttStart();else sttStop();
+  if((m==='library'||(m==='voice'&&C.engine!=='livekit'))&&document.body.classList.contains('live'))sttStart();else sttStop();
   if(m==='voice'&&lkRoom){ensureMic();}else{muteMic();}if(m!=='voice'&&!quiet)$('chat-input').focus();}
 function setAvatarHidden(h){document.body.classList.toggle('avatar-hidden',h);$('boring-bubble').textContent=h?'Show Avatar':'Boring Mode / Hide Avatar';}
 
-async function startLive(mode){if(typeof mode!=='string')mode='voice';lastTouch=Date.now();if(mode==='library'||mode==='voice')setTimeout(sttStart,300);
+async function startLive(mode){if(typeof mode!=='string')mode='voice';lastTouch=Date.now();if(mode==='library'||(mode==='voice'&&C.engine!=='livekit'))setTimeout(sttStart,300);/* LiveKit Voice: Kate hears the mic directly */
   document.body.classList.add('live');setMode(mode,true);if(lkRoom||LS.on)return;
   if(C.engine==='lemonslice'){lsStart();return;}
   try{var w=$('ls-widget');if(w){w.setAttribute('controlled-widget-state','minimized');}
@@ -208,7 +208,7 @@ async function startLive(mode){if(typeof mode!=='string')mode='voice';lastTouch=
     if(!r.ok||!t.token)throw new Error(t.error||('token HTTP '+r.status));
     lkStatus('Connecting to '+C.name+'...');
     lkRoom=new LivekitClient.Room({adaptiveStream:false,dynacast:false});
-    lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,function(track){if(track.kind==='video'){track.attach($('lk-video'));$('lk-video').play().catch(function(){});lkStatus('Connected - '+C.name+' is on.');}else if(track.kind==='audio'){var a=track.attach();a.style.display='none';a.className='lk-audio';a.setAttribute('playsinline','');document.body.appendChild(a);applyVolume();}});
+    lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,function(track,pub,participant){if(track.kind==='video'){track.attach($('lk-video'));$('lk-video').play().catch(function(){});lkStatus('Connected - '+C.name+' is on.');}else if(track.kind==='audio'&&!/^(visitor|library)-/.test((participant&&participant.identity)||'')){/* only play Kate, never other visitors (stops hearing your own voice) */var a=track.attach();a.style.display='none';a.className='lk-audio';a.setAttribute('playsinline','');document.body.appendChild(a);applyVolume();}});
     lkRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,function(track){if(track.kind==='video')track.detach();});
     lkRoom.on(LivekitClient.RoomEvent.DataReceived,onLiveData);
     lkRoom.on(LivekitClient.RoomEvent.Disconnected,function(){lkRoom=null;lkMic=null;document.body.classList.remove('live');$('lk-end').style.display='none';});
