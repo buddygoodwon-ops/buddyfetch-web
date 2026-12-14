@@ -55,11 +55,11 @@
     },
     {
       "source": "/heyginger",
-      "destination": "/ginger.html"
+      "destination": "/heyginger.html"
     },
     {
       "source": "/HeyGinger",
-      "destination": "/ginger.html"
+      "destination": "/heyginger.html"
     },
     {
       "source": "/ginger-v2",
