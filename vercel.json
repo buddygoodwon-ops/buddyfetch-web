@@ -55,11 +55,11 @@
     },
     {
       "source": "/heyginger",
-      "destination": "/heyginger.html"
+      "destination": "/index.html"
     },
     {
       "source": "/HeyGinger",
-      "destination": "/heyginger.html"
+      "destination": "/index.html"
     },
     {
       "source": "/ginger-v2",
@@ -172,6 +172,10 @@
     {
       "source": "/destiny",
       "destination": "/heyheydestiny.html"
+    },
+    {
+      "source": "/mascot",
+      "destination": "/mascot.html"
     }
   ],
   "redirects": [
