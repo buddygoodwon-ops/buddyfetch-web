@@ -176,7 +176,7 @@ function lsStart(){var w=$('ls-widget');LS.on=true;w.setAttribute('controlled-wi
 function endLive(why){sttStop();if(!LS.on&&!lkRoom)return;lastTouch=Date.now();if(LS.on)lsStop();if(lkRoom){try{lkRoom.disconnect();}catch(e){}lkRoom=null;}
   document.body.classList.remove('live');$('lk-end').style.display='none';if(why)lkStatus(why);}
 /* left the tab, locked the phone, or closed the page -> hang up right away */
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')endLive('Chat ended when you left the page.');});
+/* Keep Fetch Mode alive on a brief tab/app switch (mobile mic prompts etc.); only hang up after 30s truly hidden - saves minutes without kicking people out. */. var _hideT=null;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){_hideT=setTimeout(function(){endLive('Chat ended when you left the page.');},30000);}else{if(_hideT){clearTimeout(_hideT);_hideT=null;}try{if(lkRoom&&lkRoom.startAudio)lkRoom.startAudio().catch(function(){});var _v=$('lk-video');if(_v&&_v.play)_v.play().catch(function(){});applyVolume();}catch(e){}}});
 window.addEventListener('pagehide',function(){endLive();});
 /* user's side goes dead: internet drops -> hang up so the call doesn't bill until Lemon Slice notices */
 window.addEventListener('offline',function(){endLive('Chat ended - your connection dropped. Tap the picture to start again.');});
@@ -211,14 +211,14 @@ async function startLive(mode){if(typeof mode!=='string')mode='voice';lastTouch=
     lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,function(track,pub,participant){if(track.kind==='video'){track.attach($('lk-video'));$('lk-video').play().catch(function(){});lkStatus('Connected - '+C.name+' is on.');}else if(track.kind==='audio'&&!/^(visitor|library)-/.test((participant&&participant.identity)||'')){/* only play Kate, never other visitors (stops hearing your own voice) */var a=track.attach();a.style.display='none';a.className='lk-audio';a.setAttribute('playsinline','');document.body.appendChild(a);applyVolume();}});
     lkRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,function(track){if(track.kind==='video')track.detach();});
     lkRoom.on(LivekitClient.RoomEvent.DataReceived,onLiveData);
-    lkRoom.on(LivekitClient.RoomEvent.Disconnected,function(){lkRoom=null;lkMic=null;document.body.classList.remove('live');$('lk-end').style.display='none';});
+    lkRoom.on(LivekitClient.RoomEvent.Disconnected,function(){lkRoom=null;lkMic=null;if(document.body.classList.contains('live')){lkStatus('Reconnecting…');$('lk-end').style.display='block';if((window.__recon=(window.__recon||0)+1)<=3){setTimeout(function(){if(document.body.classList.contains('live')&&!lkRoom&&!LS.on){try{startLive(liveMode);}catch(e){}}},1500);}else{window.__recon=0;document.body.classList.remove('live');$('lk-end').style.display='none';}}else{$('lk-end').style.display='none';}});
     await lkRoom.connect(t.url,t.token);
     try{await lkRoom.startAudio();}catch(e){}
     /* Same as /ginger: always publish the mic once connected - that's what brings the avatar bridge into the room.
        In Library / Silent the mic is published muted. */
     await ensureMic();if(liveMode!=='voice'){await muteMic();}
     applyVolume();
-    if(!$('lk-video').videoWidth)lkStatus(C.name+' is joining - about 20 seconds...');
+    window.__recon=0;if(!$('lk-video').videoWidth)lkStatus(C.name+' is joining - about 20 seconds...');
     $('lk-end').style.display='block';
   }catch(e){lkStatus('Could not connect: '+e.message+' - you can still type below.');$('lk-end').style.display='block';}}
 

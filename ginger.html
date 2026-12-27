@@ -79,14 +79,14 @@ lkStatus('Connecting to Kate…');
 lkRoom=new LivekitClient.Room({adaptiveStream:false,dynacast:false});
 lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,function(track,pub,participant){if(track.kind==='video'){track.attach(document.getElementById('lk-video'));document.getElementById('lk-video').play().catch(function(){});}else if(track.kind==='audio'&&!/^(visitor|library)-/.test((participant&&participant.identity)||'')){/* only play Kate, never other visitors (stops hearing your own voice) */var a=track.attach();a.style.display='none';document.body.appendChild(a);}});
 lkRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,function(track){if(track.kind==='video')track.detach();});
-lkRoom.on(LivekitClient.RoomEvent.Disconnected,function(){lkRoom=null;document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';document.getElementById('lk-end').style.display='none';});
+lkRoom.on(LivekitClient.RoomEvent.Disconnected,function(){lkRoom=null;if(document.getElementById('lk-stage').style.display!=='none'){lkStatus('Reconnecting…');document.getElementById('lk-end').style.display='block';if((window.__recon=(window.__recon||0)+1)<=3){setTimeout(function(){if(!lkRoom&&document.getElementById('lk-stage').style.display!=='none'){try{startKate();}catch(e){}}},1500);}else{window.__recon=0;document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';document.getElementById('lk-end').style.display='none';}}else{document.getElementById('lk-end').style.display='none';}});
 await lkRoom.connect(t.url,t.token);
 try{await lkRoom.startAudio();}catch(e){}
 var mic=null;try{mic=await LivekitClient.createLocalAudioTrack();}catch(e){mic=null;}
 if(mic){try{await lkRoom.localParticipant.publishTrack(mic);}catch(e){mic=null;}}
 var _tb=document.getElementById('lk-talk');if(_tb)_tb.style.display=mic?'none':'block';
 lkStatus('Connected — Kate TruLove (AmericasBestLenders.com) is on.');
-document.getElementById('lk-end').style.display='block';}catch(e){lkStatus('Could not connect: '+e.message);document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';}}
+window.__recon=0;document.getElementById('lk-end').style.display='block';}catch(e){lkStatus('Could not connect: '+e.message);document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';}}
 document.getElementById('start-buddy-avatar').addEventListener('click',startKate);
 /* Deep link: /ginger?mode=fetch auto-starts Fetch Mode (used by ABL live-chat launcher) */
 (function(){try{var q=new URLSearchParams(location.search);var m=(q.get('mode')||'').toLowerCase();if(m==='fetch'||m==='live'||m==='call'){var go=function(){setTimeout(function(){try{startKate();}catch(e){}},350);};if(document.readyState==='complete'){go();}else{window.addEventListener('load',go);}}}catch(e){}})();
