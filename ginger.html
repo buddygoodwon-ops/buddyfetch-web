@@ -37,7 +37,7 @@ body:has(lemon-slice-widget[controlled-widget-state="active"]) #buddy-mute-hint{
 <div id="lk-stage">
 <video id="lk-video" autoplay playsinline muted></video>
 <div id="lk-status">Connecting…</div>
-<button id="lk-end">End Call</button><button id="lk-talk" style="display:none">Tap to Talk</button>
+<button id="lk-end">End Call</button>
 </div>
 </div>
 <lemon-slice-widget agent-id="agent_150ea2643ffc45a6" inline="" custom-minimized-width="200" custom-minimized-height="300" custom-active-width="320" custom-active-height="520" video-button-color-opacity="0.88" show-minimize-button="true" initial-state="minimized"></lemon-slice-widget><script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script><script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script><script>var lkRoom=null;
@@ -59,11 +59,11 @@ await lkRoom.connect(t.url,t.token);
 try{await lkRoom.startAudio();}catch(e){}
 var mic=null;try{mic=await LivekitClient.createLocalAudioTrack();}catch(e){mic=null;}
 if(mic){try{await lkRoom.localParticipant.publishTrack(mic);}catch(e){mic=null;}}
-var _tb=document.getElementById('lk-talk');if(_tb)_tb.style.display=mic?'none':'block';
+
 lkStatus('Connected — Kate TruLove (AmericasBestLenders.com) is on.');
 window.__recon=0;document.getElementById('lk-end').style.display='block';}catch(e){lkStatus('Could not connect: '+e.message);document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';}}
 document.getElementById('start-buddy-avatar').addEventListener('click',startKate);/* Deep link: /ginger?mode=fetch auto-starts Fetch Mode (used by ABL live-chat launcher) */(function(){try{var q=new URLSearchParams(location.search);var m=(q.get('mode')||'').toLowerCase();if(m==='fetch'||m==='live'||m==='call'){var go=function(){setTimeout(function(){try{startKate();}catch(e){}},400);};if(document.readyState==='complete'){go();}else{window.addEventListener('load',go);}}}catch(e){}})();
-document.getElementById('lk-end').addEventListener('click',async function(){window.__endIntended=true;if(lkRoom){try{await lkRoom.disconnect();}catch(e){}lkRoom=null;}document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';document.getElementById('lk-end').style.display='none';});document.getElementById('lk-talk').addEventListener('click',async function(){try{var m=await LivekitClient.createLocalAudioTrack();await lkRoom.localParticipant.publishTrack(m);lkStatus('Connected — Kate TruLove (AmericasBestLenders.com) is on.');document.getElementById('lk-talk').style.display='none';}catch(e){lkStatus('Mic still blocked: '+e.message);}});
+document.getElementById('lk-end').addEventListener('click',async function(){window.__endIntended=true;if(lkRoom){try{await lkRoom.disconnect();}catch(e){}lkRoom=null;}document.getElementById('lk-stage').style.display='none';document.getElementById('promo-main').style.display='block';document.getElementById('lk-end').style.display='none';});
 var deferredPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});document.getElementById('open-local-plugin-ui').addEventListener('click',function(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}else if(/iPhone|iPad|iPod/.test(navigator.userAgent)){alert('To add Hey Ginger to your Home Screen:\n\n1. Tap the Share button\n2. Tap "Add to Home Screen"\n3. Tap "Add"');}else{alert('To save Hey Ginger to your Home Screen, open your browser menu and choose "Install app" or "Add to Home screen".');}});</script>
 </body>
 </html>
